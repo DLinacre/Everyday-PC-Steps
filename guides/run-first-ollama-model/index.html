@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Download a small AI model with Ollama on Windows, chat with it on your own PC, check how it is running, and remove it again.">
+  <meta name="theme-color" content="#0b1020">
+  <title>Run your first AI model with Ollama on Windows — Everyday PC Steps</title>
+  <link rel="canonical" href="https://everyday-pc-steps.vercel.app/guides/run-first-ollama-model/">
+  <meta property="og:site_name" content="Everyday PC Steps">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Run your first AI model with Ollama">
+  <meta property="og:description" content="Download a small AI model with Ollama on Windows, chat with it on your own PC, check how it is running, and remove it again.">
+  <meta property="og:url" content="https://everyday-pc-steps.vercel.app/guides/run-first-ollama-model/">
+  <meta property="og:image" content="https://everyday-pc-steps.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Everyday PC Steps: one clear step at a time">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2026-12-22">
+  <meta property="article:modified_time" content="2026-12-22">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Run your first AI model with Ollama","description":"Download a small AI model with Ollama on Windows, chat with it on your own PC, check how it is running, and remove it again.","inLanguage":"en-GB","datePublished":"2026-12-22","dateModified":"2026-12-22","mainEntityOfPage":"https://everyday-pc-steps.vercel.app/guides/run-first-ollama-model/","image":"https://everyday-pc-steps.vercel.app/og-image.png","author":{"@type":"Organization","name":"Everyday PC Steps","url":"https://everyday-pc-steps.vercel.app/"},"publisher":{"@type":"Organization","name":"Everyday PC Steps","url":"https://everyday-pc-steps.vercel.app/"},"citation":["https://docs.ollama.com/cli","https://docs.ollama.com/faq","https://docs.ollama.com/windows","https://ollama.com/library/gemma3/tags","https://gemma.ai/resources/terms/"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://everyday-pc-steps.vercel.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://everyday-pc-steps.vercel.app/guides/"},{"@type":"ListItem","position":3,"name":"Run your first AI model with Ollama","item":"https://everyday-pc-steps.vercel.app/guides/run-first-ollama-model/"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">E</span><span>Everyday <b>PC Steps</b></span></a>
+    <nav aria-label="Main navigation">
+      <a href="/#guides">Guides</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </header>
+
+  <main id="main" class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Local AI</nav>
+    <span class="tag tag-ai">LOCAL AI</span>
+    <h1>Run your first AI model with Ollama</h1>
+    <p class="article-intro">With Ollama installed, one command downloads a small AI model and lets you chat with it on your own PC.</p>
+    <div class="article-meta"><span>4 minute read</span><span>Last checked <time datetime="2026-12-22">22 December 2026</time></span><span>Commands run on a Windows test machine</span></div>
+    <div class="article-body">
+
+      <h2>Before you start</h2>
+      <ul>
+        <li><a href="/guides/install-ollama-windows/">Install Ollama</a> first.</li>
+        <li>This guide uses Google’s small <b>gemma3:1b</b> model, an 806&nbsp;MB download. In our test it used 883&nbsp;MB of memory while running.</li>
+        <li>Small models often get things wrong. Check anything important.</li>
+        <li>Gemma models come with Google’s <a href="https://gemma.ai/resources/terms/" target="_blank" rel="noopener noreferrer">Gemma terms of use</a>.</li>
+      </ul>
+      <h2>Step 1: Open a terminal</h2>
+      <p>Open <b>Start</b>, type <code>powershell</code> and press Enter. A window opens where you type commands.</p>
+      <h2>Step 2: Download and start the model</h2>
+      <p>Type this and press Enter:</p>
+      <pre><code>ollama run gemma3:1b</code></pre>
+      <p>The first time, Ollama downloads the model, which can take a while. When you see <code>&gt;&gt;&gt; Send a message</code>, it is ready.</p>
+      <div class="callout"><p><b>“ollama” is not recognised?</b> Close PowerShell and open it again. If that does not help, check that Ollama is installed.</p></div>
+      <h2>Step 3: Ask a question</h2>
+      <ol>
+        <li>Type a question, such as <code>Give me three ideas for a quick dinner</code>, and press Enter.</li>
+        <li>Type <code>/clear</code> to start a fresh conversation.</li>
+        <li>Type <code>/bye</code> to leave the chat.</li>
+      </ol>
+      <h2>Step 4: See how it is running</h2>
+      <p>Within a few minutes of chatting, type:</p>
+      <pre><code>ollama ps</code></pre>
+      <p>The <b>PROCESSOR</b> column shows where the model is working: <b>100% GPU</b> means all on the graphics card, <b>100% CPU</b> means all on the main processor (usually slower), and a split means both. Ollama keeps a model in memory for 5 minutes after you use it. To free the memory straight away, type:</p>
+      <pre><code>ollama stop gemma3:1b</code></pre>
+      <h2>Keeping it private</h2>
+      <p>Ollama says it does not see your prompts or data when a model runs on your own PC. On our test machine, the downloaded model still answered with Ollama blocked from the internet. <b>Cloud models</b>, with <code>cloud</code> in their names, are different: they run on Ollama’s servers, so what you type is sent there.</p>
+      <p>To turn cloud features off altogether:</p>
+      <ol>
+        <li>Quit Ollama: right-click its icon near the clock and choose <b>Quit Ollama</b>.</li>
+        <li>Search the Start menu for <code>environment variables</code> and choose <b>Edit environment variables for your account</b>.</li>
+        <li>Select <b>New</b>. Name: <code>OLLAMA_NO_CLOUD</code>. Value: <code>1</code>. Select <b>OK</b>.</li>
+        <li>Start Ollama again from the Start menu.</li>
+      </ol>
+      <p>This also turns off Ollama’s web search. To undo it, delete the variable and restart Ollama.</p>
+      <h2>Remove the model</h2>
+      <p>To see your models and their sizes, type <code>ollama ls</code>. To delete this one and get the space back:</p>
+      <pre><code>ollama rm gemma3:1b</code></pre>
+      <h2>Trying bigger models</h2>
+      <p>Bigger models usually give better answers but need much more memory and storage. Check the download size in <a href="https://ollama.com/library/gemma3/tags" target="_blank" rel="noopener noreferrer">Ollama’s model library</a> first: for example, <b>gemma3:4b</b> is 3.4&nbsp;GB. <a href="/guides/check-pc-specs/">Check your PC’s memory and graphics card</a> before you download.</p>
+      <div class="source-list">
+        <h2>Official sources</h2>
+        <ul>
+          <li><a href="https://docs.ollama.com/cli" target="_blank" rel="noopener noreferrer">Ollama — Command line reference</a></li>
+          <li><a href="https://docs.ollama.com/faq" target="_blank" rel="noopener noreferrer">Ollama — FAQ (memory, privacy and cloud features)</a></li>
+          <li><a href="https://docs.ollama.com/windows" target="_blank" rel="noopener noreferrer">Ollama — Windows notes</a></li>
+          <li><a href="https://ollama.com/library/gemma3/tags" target="_blank" rel="noopener noreferrer">Ollama library — Gemma 3 sizes</a></li>
+          <li><a href="https://gemma.ai/resources/terms/" target="_blank" rel="noopener noreferrer">Google — Gemma terms of use</a></li>
+        </ul>
+        <p><small>On <time datetime="2026-12-22">22 December 2026</time> we ran the download, question, <code>ps</code>, <code>stop</code> and <code>rm</code> commands with Ollama 0.40.25 on a Windows Server 2025 cloud test machine with 16&nbsp;GB of RAM and no graphics card. The chat screen, <code>/bye</code>, <code>/clear</code> and the settings screens were checked against Ollama’s documentation, not tried. Nothing was tested on a Windows 10 or 11 PC.</small></p>
+      </div>
+      <div class="related">
+        <h2>Related guides</h2>
+        <ul>
+          <li><a href="/guides/install-ollama-windows/">Install Ollama on Windows</a></li><li><a href="/guides/check-pc-specs/">Check your PC’s memory, processor and graphics card</a></li>
+        </ul>
+      </div>
+    </div>
+    <a class="back-link" href="/#guides">← Back to all guides</a>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">E</span><span>Everyday <b>PC Steps</b></span></a>
+    <div class="footer-links"><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/disclosure.html">Disclosures</a></div>
+    <p>© 2026 Everyday PC Steps. Independent educational guides.</p>
+  </footer>
+</body>
+</html>

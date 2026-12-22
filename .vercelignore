@@ -1,3 +1,4 @@
 # Repository notes and tooling: kept in GitHub, not published on the website.
 *.md
 tests/
+.github/
