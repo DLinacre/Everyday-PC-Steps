@@ -1,9 +1,10 @@
 // Site checks with no dependencies. Run from the repository root:  node tests/check-site.mjs
 // Verifies internal links and anchors, per-page metadata, JSON-LD, sitemap and robots.txt.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const BASE = 'https://everyday-pc-steps.vercel.app';
 const problems = [];
 const fail = (page, msg) => problems.push(`${page}: ${msg}`);
@@ -18,7 +19,7 @@ function htmlFiles(dir) {
 }
 
 // URL path the file is served at, e.g. guides/x/index.html -> /guides/x/
-const urlPath = file => '/' + relative(root, file).replace(/index\.html$/, '');
+const urlPath = file => '/' + relative(root, file).split(sep).join('/').replace(/index\.html$/, '');
 // File on disk that a site-relative URL path resolves to (directory -> index.html)
 function fileFor(path) {
   let file = join(root, decodeURIComponent(path));
@@ -68,8 +69,9 @@ for (const file of pages) {
   for (const [, ref] of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
     if (ref.startsWith('http://')) fail(page, `insecure link ${ref}`);
     if (/^(https:|mailto:|data:)/.test(ref)) continue;
-    const [path, hash] = ref.split('#');
-    const target = path ? fileFor(path.startsWith('/') ? path : join(page, path)) : file;
+    const url = new URL(ref, BASE + page); // resolves root-relative and relative links alike
+    const hash = url.hash.slice(1);
+    const target = ref.startsWith('#') ? file : fileFor(url.pathname);
     if (!target) fail(page, `broken link ${ref}`);
     else if (hash && !new RegExp(`\\sid="${hash}"`).test(read(target))) fail(page, `missing anchor ${ref}`);
   }
