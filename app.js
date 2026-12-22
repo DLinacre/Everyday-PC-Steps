@@ -9,7 +9,7 @@
   const year = document.querySelector('#year');
   // Words people type in questions ("how do I free up space on my PC?") that say nothing about the topic.
   const fillerWords = new Set(('a an and are at be can do does for from get got have how i if in is it me much ' +
-    'my of on or so that the this to too what whats when which why with you your').split(' '));
+    'make my of on or so that the this to too what whats when which why with you your').split(' '));
   let active = 'all';
   if (year) year.textContent = String(new Date().getFullYear());
 
