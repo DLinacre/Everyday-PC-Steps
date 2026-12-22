@@ -36,7 +36,7 @@ Checked against each company's published terms on 22 December 2026. Terms change
 
 | Host (free tier) | Commercial use (adverts, affiliate links) | Things to know |
 |---|---|---|
-| Vercel Hobby (current) | **Not allowed**: personal, non-commercial only | Vercel may remove content without notice. Its data processing agreement covers only paid plans. Content may be used for AI training unless you opt out. |
+| Vercel Hobby (current) | **Not allowed**: personal, non-commercial only | Vercel may remove content without notice. Its data processing agreement says its processor terms apply to Pro and Enterprise customers; it does not say they cover Hobby. Content may be used for AI training unless you opt out. |
 | Cloudflare (Workers static assets or Pages) | No restriction found | Static page requests are free and unlimited. Data processing agreement included. Free services can be ended. The agreement from 15 January 2027 lets Cloudflare add cookies or scripts for some features (with a way to turn them off where possible), which could affect the privacy page. |
 | Netlify Free | Allowed | Hard limit of 300 credits a month; when used up, every project pauses. Data processing agreement included. |
 | GitHub Pages | Not for online businesses or sites mainly for commercial transactions | 100 GB a month soft bandwidth limit. |
