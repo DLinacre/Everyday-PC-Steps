@@ -22,7 +22,7 @@
   <meta property="article:modified_time" content="2026-12-22">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Install Ollama on Windows","description":"Install Ollama on Windows using the official installer and check that it is ready.","inLanguage":"en-GB","datePublished":"2026-12-22","dateModified":"2026-12-22","mainEntityOfPage":"https://everyday-pc-steps.vercel.app/guides/install-ollama-windows/","image":"https://everyday-pc-steps.vercel.app/og-image.png","author":{"@type":"Organization","name":"Everyday PC Steps","url":"https://everyday-pc-steps.vercel.app/"},"publisher":{"@type":"Organization","name":"Everyday PC Steps","url":"https://everyday-pc-steps.vercel.app/"},"citation":["https://ollama.com/download/windows","https://docs.ollama.com/quickstart","https://docs.ollama.com/windows","https://docs.ollama.com/gpu","https://docs.ollama.com/faq"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://everyday-pc-steps.vercel.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://everyday-pc-steps.vercel.app/guides/"},{"@type":"ListItem","position":3,"name":"Install Ollama on Windows","item":"https://everyday-pc-steps.vercel.app/guides/install-ollama-windows/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Install Ollama on Windows","description":"Install Ollama on Windows using the official installer and check that it is ready.","inLanguage":"en-GB","datePublished":"2026-12-22","dateModified":"2026-12-22","mainEntityOfPage":"https://everyday-pc-steps.vercel.app/guides/install-ollama-windows/","image":"https://everyday-pc-steps.vercel.app/og-image.png","author":{"@type":"Organization","name":"Everyday PC Steps","url":"https://everyday-pc-steps.vercel.app/"},"publisher":{"@type":"Organization","name":"Everyday PC Steps","url":"https://everyday-pc-steps.vercel.app/"},"citation":["https://ollama.com/download/windows","https://docs.ollama.com/quickstart","https://docs.ollama.com/windows","https://docs.ollama.com/gpu","https://docs.ollama.com/faq","https://docs.nvidia.com/deploy/nvidia-smi/index.html","https://github.com/ollama/ollama/blob/v0.40.25/app/ollama.iss","https://github.com/ollama/ollama/blob/v0.40.25/app/cmd/app/app_windows.go"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://everyday-pc-steps.vercel.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://everyday-pc-steps.vercel.app/guides/"},{"@type":"ListItem","position":3,"name":"Install Ollama on Windows","item":"https://everyday-pc-steps.vercel.app/guides/install-ollama-windows/"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -45,8 +45,8 @@
       <p>A <b>model</b> is the AI file that writes the answers. Ollama is the app that downloads and runs it.</p>
       <ul>
         <li>Use Windows 11, or Windows 10 version 22H2 or newer. To check, right-click <b>Start</b>, choose <b>Run</b>, type <code>winver</code> and press Enter.</li>
-        <li>Have at least 4&nbsp;GB of free space for Ollama itself, plus more for every model you download. Some models take tens or even hundreds of gigabytes.</li>
-        <li>NVIDIA graphics card? Update its driver first. Ollama asks for version 551.61 or newer (some older cards need 570 or newer). With AMD Radeon, keep the driver up to date.</li>
+        <li>Have at least 4&nbsp;GB of free space for Ollama itself, plus more for every model you download. Some models take tens or even hundreds of gigabytes. The installer alone is about a 2&nbsp;GB download.</li>
+        <li>NVIDIA graphics card? Update its driver first. Ollama asks for version 551.61 or newer (some older cards need 570 or newer). To see your version, open PowerShell, type <code>nvidia-smi</code> and press Enter: it is shown as <b>Driver Version</b>. With AMD Radeon, keep the driver up to date.</li>
         <li>Model speed and compatibility depend on your PC's RAM (memory), graphics card and graphics memory (VRAM).</li>
       </ul>
       <div class="callout warning"><p><b>Important:</b> installing Ollama does not mean every AI model will fit or run quickly. Large models can use a lot of memory and storage.</p></div>
@@ -61,6 +61,7 @@
         <li>Follow the installer instructions. It installs for your account and does not need administrator rights.</li>
         <li>When installation finishes, open Ollama from the Start menu if it has not opened automatically.</li>
       </ol>
+      <p>The first time it runs, Ollama sets itself to start whenever you sign in. If you would rather it did not, <a href="/guides/windows-11-startup-apps/">turn it off in your startup apps</a>.</p>
       <p>If Ollama asks you to sign in, that is for its cloud models. You do not need an account to run models on your own PC.</p>
       <h2>Step 3: Check the installation</h2>
       <ol>
@@ -68,12 +69,12 @@
         <li>Type <code>ollama --version</code> and press Enter.</li>
         <li>If a version number appears, the command-line tool is available.</li>
       </ol>
-      <p>The official quickstart explains how to choose and run a local model. Do not create an API key or sign in to a cloud service just to install the local application.</p>
+      <p>Next, <a href="/guides/run-first-ollama-model/">run your first AI model</a>. You do not need an API key or a cloud sign-in to install Ollama or use models on your own PC.</p>
       <h2>Keeping it private</h2>
       <p>Ollama says it does not see your prompts or data when models run on your own PC. <b>Cloud models</b>, whose names end in <code>cloud</code>, run on Ollama’s servers instead, so what you type is sent there. Ollama’s FAQ explains how to turn cloud features off.</p>
       <h2>To remove Ollama</h2>
-      <p>Open <b>Settings → Apps → Installed apps</b>, find Ollama and choose <b>Uninstall</b>. If you changed where models are stored (the <code>OLLAMA_MODELS</code> setting), those model files are not removed.</p>
-      <div class="callout"><p><b>Next step:</b> before downloading a model, check its size and compare it with your available RAM and GPU memory. Leave room for Windows and other running apps. For example, on 22 December 2026 Ollama’s quickstart listed its Gemma&nbsp;4 E2B example model as about a 7.2&nbsp;GB download and recommended 8&nbsp;GB of VRAM. With less, it can use normal memory but may be slower.</p></div>
+      <p>Open <b>Settings → Apps → Installed apps</b> (<b>Apps &amp; features</b> on Windows 10), find Ollama and choose <b>Uninstall</b>. The uninstaller has a <b>Remove models</b> box that is already ticked, so your downloaded models are deleted too; untick it to keep them. If you changed where models are stored (the <code>OLLAMA_MODELS</code> setting), those files are not removed.</p>
+      <div class="callout"><p><b>Next step:</b> before downloading a model, check its size and compare it with your available RAM and GPU memory. Leave room for Windows and other running apps. For example, on 22 December 2026 Ollama’s quickstart listed its Gemma&nbsp;4 E2B example model as about a 7.2&nbsp;GB download and recommended 8&nbsp;GB of VRAM. With less, it can use normal memory but may be slower. Our <a href="/guides/run-first-ollama-model/">first model guide</a> uses a much smaller one.</p></div>
       <div class="source-list">
         <h2>Official sources</h2>
         <ul>
@@ -82,13 +83,16 @@
           <li><a href="https://docs.ollama.com/windows" target="_blank" rel="noopener noreferrer">Ollama — Windows requirements and uninstalling</a></li>
           <li><a href="https://docs.ollama.com/gpu" target="_blank" rel="noopener noreferrer">Ollama — Hardware support</a></li>
           <li><a href="https://docs.ollama.com/faq" target="_blank" rel="noopener noreferrer">Ollama — FAQ on privacy and cloud features</a></li>
+          <li><a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html" target="_blank" rel="noopener noreferrer">NVIDIA — nvidia-smi</a></li>
+          <li><a href="https://github.com/ollama/ollama/blob/v0.40.25/app/ollama.iss" target="_blank" rel="noopener noreferrer">Ollama 0.40.25 installer script (uninstall options)</a></li>
+          <li><a href="https://github.com/ollama/ollama/blob/v0.40.25/app/cmd/app/app_windows.go" target="_blank" rel="noopener noreferrer">Ollama 0.40.25 app source (start at sign-in)</a></li>
         </ul>
-        <p><small>Steps checked against Ollama’s official pages on <time datetime="2026-12-22">22 December 2026</time>. They have been source-checked, not tested on a physical PC. Requirements and model availability can change; check the official documentation before installing large models.</small></p>
+        <p><small>Steps checked against Ollama’s official pages on <time datetime="2026-12-22">22 December 2026</time>. We also ran the installer silently on a Windows Server 2025 cloud test machine: it installed into the user’s own folder and the version command worked. The on-screen installer and uninstaller were not tried, and nothing was tested on a Windows 10 or 11 PC. Requirements and model availability can change; check the official documentation before installing large models.</small></p>
       </div>
       <div class="related">
         <h2>Related guides</h2>
         <ul>
-          <li><a href="/guides/free-up-windows-storage/">Free up storage space safely</a></li><li><a href="/guides/windows-11-startup-apps/">Stop unwanted apps opening when Windows starts</a></li>
+          <li><a href="/guides/run-first-ollama-model/">Run your first AI model with Ollama</a></li><li><a href="/guides/check-pc-specs/">Check your PC’s memory, processor and graphics card</a></li><li><a href="/guides/free-up-windows-storage/">Free up storage space safely</a></li><li><a href="/guides/windows-11-startup-apps/">Stop unwanted apps opening when Windows starts</a></li>
         </ul>
       </div>
     </div>
