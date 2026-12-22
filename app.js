@@ -8,18 +8,21 @@
   let active = 'all';
   if (year) year.textContent = String(new Date().getFullYear());
   function update() {
-    const q = (search?.value || '').trim().toLowerCase();
+    // Every typed word must appear somewhere, in any order ("windows storage", "install ai").
+    const words = (search?.value || '').toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
     for (const card of cards) {
       const categoryOk = active === 'all' || card.dataset.category === active;
       const text = `${card.dataset.search || ''} ${card.textContent || ''}`.toLowerCase();
-      const searchOk = !q || text.includes(q);
+      const searchOk = words.every(word => text.includes(word));
       const visible = categoryOk && searchOk;
       card.hidden = !visible;
       if (visible) shown++;
     }
     if (empty) empty.hidden = shown !== 0;
-    if (count) count.textContent = `${shown} ${shown === 1 ? 'guide' : 'guides'}`;
+    const label = `${shown} ${shown === 1 ? 'guide' : 'guides'}`;
+    // Only write on change, so the live region does not announce anything on page load.
+    if (count && count.textContent !== label) count.textContent = label;
   }
   search?.addEventListener('input', update);
   filters.forEach(button => button.addEventListener('click', () => {

@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://everyday-pc-steps.vercel.app/sitemap.xml
