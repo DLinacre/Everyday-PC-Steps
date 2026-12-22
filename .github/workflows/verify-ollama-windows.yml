@@ -110,7 +110,14 @@ jobs:
           (Invoke-RestMethod http://127.0.0.1:11434/api/ps).models | ForEach-Object {
             Say "api/ps: name=$($_.name) size_bytes=$($_.size) size_vram_bytes=$($_.size_vram) context_length=$($_.context_length)"
           }
+          Say "> ollama stop $env:MODEL"
+          ollama stop $env:MODEL 2>$null
+          if ($LASTEXITCODE -ne 0) { throw 'stop failed' }
+          Start-Sleep 5
+          $loaded = @((Invoke-RestMethod http://127.0.0.1:11434/api/ps).models).Count
+          Say "Models still in memory after stop: $loaded"
           Report 'Commands'
+          if ($loaded -ne 0) { throw 'The model was still loaded after ollama stop' }
 
       - name: The downloaded model still answers with Ollama blocked from the network
         run: |
@@ -163,8 +170,12 @@ jobs:
           Say "> ollama ls"
           Say (ollama ls | Out-String)
           Say "Model files after rm, MB: $(Get-ModelMB)"
-          ollama pull gemma3:270m 2>$null
-          Say "Downloaded a tiny model again. Model files before uninstall, MB: $(Get-ModelMB)"
+          Say "> ollama run gemma3:270m (not downloaded yet, no separate pull)"
+          ollama run gemma3:270m "Say hello" 2>$null | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'run without a prior pull failed' }
+          Say "> ollama ls"
+          Say (ollama ls | Out-String)
+          Say "Model files before uninstall, MB: $(Get-ModelMB)"
           Get-Process 'ollama*', 'llama*' -ErrorAction SilentlyContinue | Stop-Process -Force
           $dir = Join-Path $env:LOCALAPPDATA 'Programs\Ollama'
           $un = Get-ChildItem $dir -Filter 'unins*.exe' | Select-Object -First 1
