@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Clear, practical Windows 11 and local AI guides. Short steps, plain English and links to official sources.">
+  <title>Everyday PC Steps — useful tech help without the jargon</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Everyday PC Steps home"><span class="brand-mark">E</span><span>Everyday <b>PC Steps</b></span></a>
+    <nav aria-label="Main navigation">
+      <a href="/#guides">Guides</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse"></span> PRACTICAL TECH HELP · NO JARGON</div>
+      <h1>Get your PC working.<br><span>One clear step at a time.</span></h1>
+      <p class="hero-copy">Straightforward guides for Windows 11 and local AI. No waffle, no confusing terms and no need to ask anyone for help.</p>
+      <a class="primary-link" href="#guides">Browse the guides <span aria-hidden="true">→</span></a>
+      <div class="hero-note"><span aria-hidden="true">✓</span> Free to read <span aria-hidden="true">·</span> No account <span aria-hidden="true">·</span> No downloads required</div>
+    </section>
+
+    <section class="guide-section" id="guides">
+      <div class="section-heading">
+        <div><p class="eyebrow">THE GUIDE LIBRARY</p><h2>Find the help you need</h2></div>
+        <span class="count" id="guide-count">3 guides</span>
+      </div>
+      <label class="search-wrap" for="guide-search"><span aria-hidden="true">⌕</span><input id="guide-search" type="search" placeholder="Search Windows, storage, Ollama…" autocomplete="off"><kbd>/</kbd></label>
+      <div class="filters" role="group" aria-label="Filter guides">
+        <button class="filter is-active" data-filter="all" aria-pressed="true">All guides</button>
+        <button class="filter" data-filter="windows" aria-pressed="false">Windows 11</button>
+        <button class="filter" data-filter="local-ai" aria-pressed="false">Local AI</button>
+      </div>
+      <div class="guide-grid" id="guide-grid">
+        <article class="guide-card" data-category="windows" data-search="windows 11 startup apps boot slow startup disable launch automatically">
+          <div class="card-top"><span class="tag">WINDOWS 11</span><span class="read-time">3 min read</span></div>
+          <h3><a href="/guides/windows-11-startup-apps/">Stop unwanted apps opening when Windows starts</a></h3>
+          <p>Choose which apps launch automatically when you switch on your PC.</p>
+          <a class="card-arrow" href="/guides/windows-11-startup-apps/" aria-label="Read Stop unwanted apps opening when Windows starts">Read guide <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="guide-card" data-category="windows" data-search="windows 11 free up storage disk space storage sense temporary files downloads">
+          <div class="card-top"><span class="tag">WINDOWS 11</span><span class="read-time">4 min read</span></div>
+          <h3><a href="/guides/free-up-windows-storage/">Free up storage space safely</a></h3>
+          <p>Check what is using space and avoid deleting files you meant to keep.</p>
+          <a class="card-arrow" href="/guides/free-up-windows-storage/">Read guide <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="guide-card" data-category="local-ai" data-search="ollama windows install local ai models setup power shell gpu">
+          <div class="card-top"><span class="tag tag-ai">LOCAL AI</span><span class="read-time">4 min read</span></div>
+          <h3><a href="/guides/install-ollama-windows/">Install Ollama on Windows</a></h3>
+          <p>Get the local AI app installed, without signing up for a cloud service.</p>
+          <a class="card-arrow" href="/guides/install-ollama-windows/">Read guide <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+      <p class="empty-state" id="empty-state" hidden>No guides match that search. Try a shorter search.</p>
+    </section>
+
+    <section class="principles">
+      <div><p class="eyebrow">HOW THIS SITE WORKS</p><h2>Useful answers.<br><span>Nothing to sign up for.</span></h2></div>
+      <div class="principle-list">
+        <div><span class="principle-icon">01</span><p><b>Plain language</b><br>Short instructions, with technical words explained.</p></div>
+        <div><span class="principle-icon">02</span><p><b>Sources included</b><br>Important steps link back to official documentation.</p></div>
+        <div><span class="principle-icon">03</span><p><b>Privacy first</b><br>No account, comments, contact form or data-entry tools.</p></div>
+      </div>
+    </section>
+
+    <section class="notice-strip">
+      <div><span class="notice-icon">i</span><p><b>Independent guides, not remote support.</b> This site publishes self-help instructions. It does not access your device or provide a repair service.</p></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand" href="/"><span class="brand-mark">E</span><span>Everyday <b>PC Steps</b></span></a>
+    <div class="footer-links"><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/disclosure.html">Disclosures</a></div>
+    <p>© <span id="year">2026</span> Everyday PC Steps. Independent educational guides.</p>
+  </footer>
+</body>
+</html>
