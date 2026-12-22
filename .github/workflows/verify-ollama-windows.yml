@@ -30,36 +30,63 @@ jobs:
     env:
       MODEL: gemma3:1b
     steps:
+      # Each step also repeats its output as a "notice" annotation, so the results can be read
+      # from the run summary or the GitHub API without downloading log files.
+      - name: Set up result reporting
+        run: |
+          @'
+          $script:lines = @()
+          function Say($text) {
+            foreach ($l in "$text" -split "`r?`n") {
+              $clean = ($l -replace '\x1b\[[0-9;?]*[a-zA-Z]', '').TrimEnd()
+              if ($clean) { $script:lines += $clean; Write-Host $clean }
+            }
+          }
+          function Report($title) {
+            $m = ($script:lines -join "`n") -replace '%', '%25' -replace "`n", '%0A'
+            Write-Host "::notice title=$title::$m"
+          }
+          '@ | Set-Content (Join-Path $env:RUNNER_TEMP 'report.ps1')
+
       - name: Describe the machine
         run: |
-          (Get-CimInstance Win32_OperatingSystem).Caption
-          "Build: $([System.Environment]::OSVersion.Version)"
-          "RAM GB: $([math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1))"
-          Get-CimInstance Win32_VideoController | ForEach-Object { "Video: $($_.Name)" }
+          . (Join-Path $env:RUNNER_TEMP 'report.ps1')
+          Say (Get-CimInstance Win32_OperatingSystem).Caption
+          Say "Build: $([System.Environment]::OSVersion.Version)"
+          Say "RAM GB: $([math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1))"
+          Get-CimInstance Win32_VideoController | ForEach-Object { Say "Video: $($_.Name)" }
+          Report 'Machine'
 
       - name: Download the installer the guide links to
         run: |
+          . (Join-Path $env:RUNNER_TEMP 'report.ps1')
           $ProgressPreference = 'SilentlyContinue'
           Invoke-WebRequest https://ollama.com/download/OllamaSetup.exe -OutFile OllamaSetup.exe
-          "Installer size MB: $([math]::Round((Get-Item OllamaSetup.exe).Length / 1MB))"
+          Say "Installer size MB: $([math]::Round((Get-Item OllamaSetup.exe).Length / 1MB))"
           $sig = Get-AuthenticodeSignature OllamaSetup.exe
-          "Signature: $($sig.Status)"
-          "Signer: $($sig.SignerCertificate.Subject)"
+          Say "Signature: $($sig.Status)"
+          Say "Signer: $($sig.SignerCertificate.Subject)"
+          Report 'Installer'
           if ($sig.Status -ne 'Valid') { throw 'The installer signature is not valid' }
 
       - name: Install
         run: |
+          . (Join-Path $env:RUNNER_TEMP 'report.ps1')
           $setup = Start-Process .\OllamaSetup.exe -ArgumentList '/VERYSILENT', '/NORESTART', '/SUPPRESSMSGBOXES' -PassThru
           $setup.WaitForExit()
-          "Installer exit code: $($setup.ExitCode)"
-          if ($setup.ExitCode -ne 0) { throw 'Install failed' }
+          Say "Installer exit code: $($setup.ExitCode)"
           $dir = Join-Path $env:LOCALAPPDATA 'Programs\Ollama'
-          "Installed to the user profile: $(Test-Path (Join-Path $dir 'ollama.exe'))"
-          "User PATH includes it: $([Environment]::GetEnvironmentVariable('Path', 'User') -like "*$dir*")"
+          Say "Installed to the user profile: $(Test-Path (Join-Path $dir 'ollama.exe'))"
+          Say "User PATH includes it: $([Environment]::GetEnvironmentVariable('Path', 'User') -like "*$dir*")"
+          $startup = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup'
+          Say "Startup folder entries: $((Get-ChildItem $startup -ErrorAction SilentlyContinue).Name -join ', ')"
+          Report 'Install'
+          if ($setup.ExitCode -ne 0) { throw 'Install failed' }
           $dir | Out-File -FilePath $env:GITHUB_PATH -Append
 
       - name: Version, download, chat, list and memory use
         run: |
+          . (Join-Path $env:RUNNER_TEMP 'report.ps1')
           function Start-Ollama {
             try { Invoke-RestMethod http://127.0.0.1:11434/api/version | Out-Null; return } catch {}
             Start-Process ollama -ArgumentList serve -WindowStyle Hidden -RedirectStandardError "$pwd\serve.log"
@@ -67,73 +94,83 @@ jobs:
             throw 'Ollama did not start'
           }
           Start-Ollama
-          ollama --version
-          "--- ollama pull $env:MODEL"
+          Say "> ollama --version"
+          Say (ollama --version | Out-String)
+          Say "> ollama pull $env:MODEL"
           ollama pull $env:MODEL 2>$null
           if ($LASTEXITCODE -ne 0) { throw 'pull failed' }
-          "--- ollama ls"
-          ollama ls
-          "--- ollama run (one question)"
-          ollama run $env:MODEL "In one short sentence, what is a graphics card?" 2>$null
+          Say "> ollama ls"
+          Say (ollama ls | Out-String)
+          Say "> ollama run $env:MODEL (one question)"
+          $answer = ollama run $env:MODEL "In one short sentence, what is a graphics card?" 2>$null | Out-String
           if ($LASTEXITCODE -ne 0) { throw 'run failed' }
-          "--- ollama ps"
-          ollama ps
-          "--- loaded model details from the local API"
+          Say $answer
+          Say "> ollama ps"
+          Say (ollama ps | Out-String)
           (Invoke-RestMethod http://127.0.0.1:11434/api/ps).models | ForEach-Object {
-            "name=$($_.name) size_bytes=$($_.size) size_vram_bytes=$($_.size_vram) context_length=$($_.context_length)"
+            Say "api/ps: name=$($_.name) size_bytes=$($_.size) size_vram_bytes=$($_.size_vram) context_length=$($_.context_length)"
           }
+          Report 'Commands'
 
       - name: The downloaded model still answers with Ollama blocked from the network
         run: |
+          . (Join-Path $env:RUNNER_TEMP 'report.ps1')
           Get-Process 'ollama*', 'llama*' -ErrorAction SilentlyContinue | Stop-Process -Force
           Set-NetFirewallProfile -All -Enabled True
           Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs\Ollama') -Recurse -Filter *.exe | ForEach-Object {
             New-NetFirewallRule -DisplayName "ci-block $($_.Name)" -Direction Outbound -Program $_.FullName -Action Block | Out-Null
-            "Blocked outbound: $($_.Name)"
+            Say "Blocked outbound: $($_.Name)"
           }
           Start-Process ollama -ArgumentList serve -WindowStyle Hidden -RedirectStandardError "$pwd\serve-offline.log"
           foreach ($i in 1..60) { try { Invoke-RestMethod http://127.0.0.1:11434/api/version | Out-Null; break } catch { Start-Sleep 1 } }
-          "--- control: a new download should now fail"
-          ollama pull gemma3:270m 2>&1 | Select-Object -Last 2
-          if ($LASTEXITCODE -eq 0) { throw 'The network block did not work, so the offline test proves nothing' }
-          "--- the model downloaded earlier"
-          ollama run $env:MODEL "Reply with the single word: offline" 2>$null
-          if ($LASTEXITCODE -ne 0) { throw 'The model did not answer while blocked' }
+          ollama pull gemma3:270m 2>$null
+          $blocked = $LASTEXITCODE -ne 0
+          Say "Control, a new download fails while blocked: $blocked"
+          if (-not $blocked) { Report 'Offline'; throw 'The network block did not work, so the offline test proves nothing' }
+          $answer = ollama run $env:MODEL "Reply with the single word: offline" 2>$null | Out-String
+          Say "Exit code of the offline question: $LASTEXITCODE"
+          Say "Answer while blocked: $answer"
+          Report 'Offline'
+          if (-not $answer.Trim()) { throw 'The model did not answer while blocked' }
           Get-NetFirewallRule -DisplayName 'ci-block *' | Remove-NetFirewallRule
 
       - name: Cloud features can be turned off with OLLAMA_NO_CLOUD
         run: |
+          . (Join-Path $env:RUNNER_TEMP 'report.ps1')
           Get-Process 'ollama*', 'llama*' -ErrorAction SilentlyContinue | Stop-Process -Force
           $env:OLLAMA_NO_CLOUD = '1'
           Start-Process ollama -ArgumentList serve -WindowStyle Hidden -RedirectStandardError "$pwd\serve-nocloud.log"
           foreach ($i in 1..60) { try { Invoke-RestMethod http://127.0.0.1:11434/api/version | Out-Null; break } catch { Start-Sleep 1 } }
           Start-Sleep 3
-          $hits = Select-String -Path serve-nocloud.log -Pattern 'cloud disabled'
+          $hits = @(Select-String -Path serve-nocloud.log -Pattern 'cloud disabled')
+          $hits | Select-Object -First 3 | ForEach-Object { Say $_.Line }
+          Report 'Cloud off'
           if (-not $hits) { throw 'No "cloud disabled" line in the server log' }
-          $hits | Select-Object -First 3 | ForEach-Object { $_.Line }
 
       - name: Remove the model, then uninstall
         run: |
-          function Get-ModelBytes {
+          . (Join-Path $env:RUNNER_TEMP 'report.ps1')
+          function Get-ModelMB {
             $m = Join-Path $env:USERPROFILE '.ollama\models\blobs'
-            if (Test-Path $m) { (Get-ChildItem $m -File | Measure-Object Length -Sum).Sum } else { 0 }
+            if (Test-Path $m) { [math]::Round((Get-ChildItem $m -File | Measure-Object Length -Sum).Sum / 1MB) } else { 0 }
           }
           Get-Process 'ollama*', 'llama*' -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Process ollama -ArgumentList serve -WindowStyle Hidden
           foreach ($i in 1..60) { try { Invoke-RestMethod http://127.0.0.1:11434/api/version | Out-Null; break } catch { Start-Sleep 1 } }
-          "Model files before rm, MB: $([math]::Round((Get-ModelBytes) / 1MB))"
-          ollama rm $env:MODEL
-          "--- ollama ls after rm"
-          ollama ls
-          "Model files after rm, MB: $([math]::Round((Get-ModelBytes) / 1MB))"
-          "--- download a tiny model again, to see what uninstalling does with it"
+          Say "Model files before rm, MB: $(Get-ModelMB)"
+          Say "> ollama rm $env:MODEL"
+          Say (ollama rm $env:MODEL | Out-String)
+          Say "> ollama ls"
+          Say (ollama ls | Out-String)
+          Say "Model files after rm, MB: $(Get-ModelMB)"
           ollama pull gemma3:270m 2>$null
-          "Model files before uninstall, MB: $([math]::Round((Get-ModelBytes) / 1MB))"
+          Say "Downloaded a tiny model again. Model files before uninstall, MB: $(Get-ModelMB)"
           Get-Process 'ollama*', 'llama*' -ErrorAction SilentlyContinue | Stop-Process -Force
           $dir = Join-Path $env:LOCALAPPDATA 'Programs\Ollama'
           $un = Get-ChildItem $dir -Filter 'unins*.exe' | Select-Object -First 1
           $p = Start-Process $un.FullName -ArgumentList '/VERYSILENT', '/NORESTART', '/SUPPRESSMSGBOXES' -PassThru
           $p.WaitForExit()
           Start-Sleep 15
-          "Program still installed after uninstall: $(Test-Path (Join-Path $dir 'ollama.exe'))"
-          "Model files after uninstall, MB: $([math]::Round((Get-ModelBytes) / 1MB))"
+          Say "Program still installed after uninstall: $(Test-Path (Join-Path $dir 'ollama.exe'))"
+          Say "Model files after uninstall, MB: $(Get-ModelMB)"
+          Report 'Removal'
